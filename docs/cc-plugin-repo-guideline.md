@@ -121,7 +121,7 @@ Standard baseline permissions. Extend as needed for the plugin's specific requir
     ]
   },
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   }
 }
 ```
