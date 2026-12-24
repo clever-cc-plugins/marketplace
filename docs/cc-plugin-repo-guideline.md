@@ -16,7 +16,7 @@ repo-root/
 │   ├── guard-secret-files.sh     # PreToolUse hook: blocks reads/edits/writes of secret .env files
 │   └── format-markdown.sh        # PostToolUse hook: formats .md files with prettier
 ├── .githooks/
-│   └── pre-commit                # Secret scanning (gitleaks) + CLAUDE.md table sync
+│   └── pre-commit                # CLAUDE.md table sync, then secret scanning (gitleaks)
 ├── scripts/
 │   └── sync-config-table.sh      # Keeps CLAUDE.md's Key Config Files table in sync on each commit
 ├── plugins/
@@ -161,20 +161,23 @@ exit 0
 
 ### `.githooks/pre-commit`
 
-Secret scanning hook. Blocks commits if secrets are detected. Requires
+Keeps the config table in sync, then blocks the commit if it contains secrets. The scan runs last,
+because every step before it may stage changes that would otherwise go in unscanned. Requires
 [gitleaks](https://github.com/gitleaks/gitleaks).
 
 ```bash
 #!/usr/bin/env bash
+# Keep CLAUDE.md config file table in sync
+bash scripts/sync-config-table.sh || exit 1
+
+# Secret scanning, last on purpose: the steps above stage changes of their own.
+# Requires gitleaks: brew install gitleaks  |  https://github.com/gitleaks/gitleaks
 if command -v gitleaks &> /dev/null; then
   gitleaks git --pre-commit --staged || exit 1
 else
   echo "Warning: gitleaks not installed — secret scanning skipped."
   echo "Install: brew install gitleaks (macOS) or https://github.com/gitleaks/gitleaks"
 fi
-
-# Keep CLAUDE.md config file table in sync
-bash scripts/sync-config-table.sh
 ```
 
 Activate it once after cloning: `chmod +x .githooks/pre-commit && git config core.hooksPath .githooks`
@@ -219,7 +222,7 @@ Project-level instructions for Claude Code. Keep it concise. Minimal recommended
 | `.claude/settings.json`                              | Permissions, hooks, environment variables                          |
 | `.claude/guard-secret-files.sh`                      | PreToolUse hook: blocks reads/edits/writes of secret .env files    |
 | `.claude/format-markdown.sh`                         | PostToolUse hook: formats Markdown files with prettier after edits |
-| `.githooks/pre-commit`                               | Secret scanning (gitleaks) + CLAUDE.md table sync                  |
+| `.githooks/pre-commit`                               | CLAUDE.md table sync, then secret scanning (gitleaks)              |
 | `scripts/sync-config-table.sh`                       | Keeps Key Config Files table in sync on each commit                |
 | `plugins/<plugin-name>/.claude-plugin/plugin.json`   | Plugin manifest                                                    |
 | `plugins/<plugin-name>/skills/<skill-name>/SKILL.md` | Skill definition                                                   |
