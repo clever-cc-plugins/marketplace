@@ -308,4 +308,11 @@ Every plugin with skills ships `plugins/<name>/skills/_shared/learnings-protocol
 - [ ] Add `scripts/sync-config-table.sh` and wire it into `.githooks/pre-commit`
 - [ ] Add `.githooks/pre-commit` and activate: `chmod +x .githooks/pre-commit && git config core.hooksPath .githooks`
 - [ ] Add `.gitignore`, `CLAUDE.md`, `LICENSE`, `README.md`
-- [ ] Add entry to the marketplace repo's `.claude-plugin/marketplace.json`
+- [ ] Leave the plugin out of the catalog and without a `vX.Y.Z` tag until its first version is usable; the release workflow does nothing before the first tag
+
+With the first release:
+
+- [ ] Add entry to the marketplace repo's `.claude-plugin/marketplace.json`, and update the marketplace README (count, install line, table row, footer)
+- [ ] Add the icon and the plugin to the org profile repo `.github` (`assets/plugin-icons/`, `profile/README.md`)
+- [ ] Add a footer link to the README of every other plugin
+- [ ] Push the tag `v0.1.0`, then run `scripts/check-doc-sync.py`; it also reports a released plugin that is missing from the catalog

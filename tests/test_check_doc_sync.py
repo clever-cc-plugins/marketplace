@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -84,6 +85,25 @@ class CheckDocSync(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             build(tmp)
             self.assertEqual(cds.Source(tmp).skills("cc-a", "cc-a"), sorted(SKILLS["cc-a"]))
+
+    def run_with_extra_repo(self, tag):
+        with tempfile.TemporaryDirectory() as tmp:
+            build(tmp)
+            extra = os.path.join(tmp, "cc-new")
+            git = ["git", "-C", extra, "-c", "user.name=t", "-c", "user.email=t@example.com"]
+            subprocess.run(["git", "init", "-q", extra], check=True)
+            subprocess.run(git + ["commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "x"], check=True)
+            if tag:
+                subprocess.run(git + ["tag", "--no-sign", tag], check=True)
+            mj = json.dumps({"plugins": [{"name": n} for n in SKILLS]})
+            return cds.check(cds.Source(tmp), mj, marketplace_readme(), profile_readme())
+
+    def test_released_plugin_missing_from_catalog(self):
+        self.assertEqual(self.run_with_extra_repo("v0.1.0"),
+                         ["catalog: cc-new has a release but no entry in marketplace.json"])
+
+    def test_plugin_without_release_may_be_missing_from_catalog(self):
+        self.assertEqual(self.run_with_extra_repo(None), [])
 
     def test_stale_plugin_count(self):
         p = self.run_check(mr=marketplace_readme(count=2))
@@ -238,6 +258,18 @@ class RemoteSource(unittest.TestCase):
         src = self.source({url: json.dumps({"truncated": True, "tree": []})})
         with self.assertRaises(OSError):
             src.skills("cc-x", "cc-x")
+
+    def test_plugin_repos_and_release_tags(self):
+        repos = [{"name": n, "archived": n == "cc-old"} for n in ("cc-x", ".github", "cc-old", "cc-new")]
+        refs = "https://api.github.com/repos/%s/%s/git/matching-refs/tags/v"
+        src = self.source({
+            "https://api.github.com/orgs/%s/repos?per_page=100" % ORG: json.dumps(repos),
+            refs % (ORG, "cc-x"): json.dumps([{"ref": "refs/tags/v1.2.0"}]),
+            refs % (ORG, "cc-new"): json.dumps([{"ref": "refs/tags/version-test"}]),
+        })
+        self.assertEqual(src.plugin_repos(), ["cc-new", "cc-x"])
+        self.assertTrue(src.is_released("cc-x"))
+        self.assertFalse(src.is_released("cc-new"))
 
     def test_retry_once_then_succeed_and_404_is_not_retried(self):
         import urllib.error

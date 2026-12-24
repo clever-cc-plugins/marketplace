@@ -10,6 +10,7 @@ Checked against that truth:
     "<N> plugins ship /slash commands", plugin table, install-example count
   - every plugin README: skill table rows, footer links to the other plugins
   - every plugin with skills: skills/_shared/learnings-protocol.md exists and is identical across plugins
+  - every cc-* repo with a vX.Y.Z tag is in the catalog, so a released plugin cannot be forgotten
 
 Usage:
   python3 scripts/check-doc-sync.py                 # fetch from GitHub
@@ -25,6 +26,7 @@ import collections
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -98,6 +100,26 @@ class Source:
             if m:
                 found.add(m.group(1))
         return sorted(found)
+
+    def plugin_repos(self):
+        """Names of all cc-* repos in the family, in the catalog or not."""
+        if self.root:
+            names = [d for d in os.listdir(self.root) if os.path.isdir(os.path.join(self.root, d))]
+        else:
+            repos = json.loads(self._get("https://api.github.com/orgs/%s/repos?per_page=100" % ORG))
+            names = [r["name"] for r in repos if not r["archived"]]
+        return sorted(n for n in names if n.startswith("cc-"))
+
+    def is_released(self, repo):
+        """True when the repo has a vX.Y.Z tag."""
+        if self.root:
+            tags = subprocess.run(["git", "-C", os.path.join(self.root, repo), "tag"],
+                                  capture_output=True, text=True).stdout.split()
+        else:
+            refs = json.loads(self._get(
+                "https://api.github.com/repos/%s/%s/git/matching-refs/tags/v" % (ORG, repo)))
+            tags = [r["ref"].rsplit("/", 1)[-1] for r in refs]
+        return any(re.fullmatch(r"v\d+\.\d+\.\d+", t) for t in tags)
 
 
 def repo_of(entry):
@@ -218,6 +240,9 @@ def check(src, marketplace_json, marketplace_readme, profile_readme):
                     r"github\.com/%s/%s(?![\w-])" % (re.escape(ORG), re.escape(repo[other])), footer):
                 problems.append("%s README: footer does not link to %s" % (name, other))
     problems.extend(check_learnings_protocol(src, plugins, repo, skills))
+    for name in src.plugin_repos():
+        if name not in repo.values() and src.is_released(name):
+            problems.append("catalog: %s has a release but no entry in marketplace.json" % name)
     return problems
 
 
