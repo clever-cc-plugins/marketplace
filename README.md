@@ -16,7 +16,7 @@ Open Claude Code in any project and add the marketplace:
 ```
 # in any Claude Code project
 $ /plugin marketplace add clever-cc-plugins/marketplace
-✓ marketplace added · 8 plugins available
+✓ marketplace added · 9 plugins available
 ```
 
 Then install any plugin from the catalog:
@@ -45,6 +45,9 @@ $ /plugin install cc-chime@clever-cc-plugins
 
 $ /plugin install cc-chef@clever-cc-plugins
 ✓ cc-chef installed
+
+$ /plugin install cc-visuals@clever-cc-plugins
+✓ cc-visuals installed
 ```
 
 ### Keeping Plugins Current
@@ -83,6 +86,7 @@ To remove the marketplace and every plugin you installed from it in one step:
 | <img src="https://raw.githubusercontent.com/clever-cc-plugins/.github/main/assets/plugin-icons/cc-handoff.svg" width="48" height="48" alt="" /><br />[`cc-handoff`](https://github.com/clever-cc-plugins/cc-handoff) | `/cc-handoff:handoff`, `/cc-handoff:handoff-install`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Create and restore handoff summaries for moving work between machines and sessions                                            |
 | <img src="https://raw.githubusercontent.com/clever-cc-plugins/.github/main/assets/plugin-icons/cc-chime.svg" width="48" height="48" alt="" /><br />[`cc-chime`](https://github.com/clever-cc-plugins/cc-chime)       | _(hook-based, no slash commands)_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Plays an audio notification at the end of every Claude turn and when Claude needs your input                                  |
 | <img src="https://raw.githubusercontent.com/clever-cc-plugins/.github/main/assets/plugin-icons/cc-chef.svg" width="48" height="48" alt="" /><br />[`cc-chef`](https://github.com/clever-cc-plugins/cc-chef)          | `/cc-chef:chef-onboarding`, `/cc-chef:create-recipe`, `/cc-chef:rework-recipe`, `/cc-chef:dietary-guidelines`, `/cc-chef:research-prompt`, `/cc-chef:export-recipe`, `/cc-chef:tandoor-food-cleanup`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Create, adapt, rework, and export grounded everyday recipes                                                                   |
+| <img src="https://raw.githubusercontent.com/clever-cc-plugins/.github/main/assets/plugin-icons/cc-visuals.svg" width="48" height="48" alt="" /><br />[`cc-visuals`](https://github.com/clever-cc-plugins/cc-visuals) | `/cc-visuals:visuals-onboarding`, `/cc-visuals:social-post`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Turn ideas and texts into ready-to-use visuals in your own design                                                             |
 
 Each plugin's repository has the full usage documentation.
 
@@ -99,5 +103,5 @@ To add a new plugin to the catalog, you only need a new entry in `.claude-plugin
 ---
 
 <p align="center">
-  Part of the <a href="https://github.com/clever-cc-plugins">clever-cc-plugins</a> family · <a href="https://github.com/clever-cc-plugins/cc-config">cc-config</a> · <a href="https://github.com/clever-cc-plugins/cc-concept">cc-concept</a> · <a href="https://github.com/clever-cc-plugins/cc-content">cc-content</a> · <a href="https://github.com/clever-cc-plugins/cc-career">cc-career</a> · <a href="https://github.com/clever-cc-plugins/cc-coach">cc-coach</a> · <a href="https://github.com/clever-cc-plugins/cc-handoff">cc-handoff</a> · <a href="https://github.com/clever-cc-plugins/cc-chime">cc-chime</a> · <a href="https://github.com/clever-cc-plugins/cc-chef">cc-chef</a>
+  Part of the <a href="https://github.com/clever-cc-plugins">clever-cc-plugins</a> family · <a href="https://github.com/clever-cc-plugins/cc-config">cc-config</a> · <a href="https://github.com/clever-cc-plugins/cc-concept">cc-concept</a> · <a href="https://github.com/clever-cc-plugins/cc-content">cc-content</a> · <a href="https://github.com/clever-cc-plugins/cc-career">cc-career</a> · <a href="https://github.com/clever-cc-plugins/cc-coach">cc-coach</a> · <a href="https://github.com/clever-cc-plugins/cc-handoff">cc-handoff</a> · <a href="https://github.com/clever-cc-plugins/cc-chime">cc-chime</a> · <a href="https://github.com/clever-cc-plugins/cc-chef">cc-chef</a> · <a href="https://github.com/clever-cc-plugins/cc-visuals">cc-visuals</a>
 </p>

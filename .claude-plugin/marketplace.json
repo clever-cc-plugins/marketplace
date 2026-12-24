@@ -76,6 +76,15 @@
         "path": "plugins/cc-chef"
       },
       "description": "Create, adapt, rework and export grounded everyday recipes"
+    },
+    {
+      "name": "cc-visuals",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/clever-cc-plugins/cc-visuals.git",
+        "path": "plugins/cc-visuals"
+      },
+      "description": "Turn ideas and texts into ready-to-use visuals in your own design"
     }
   ]
 }
