@@ -270,8 +270,7 @@ class RemoteSource(unittest.TestCase):
             src.skills("cc-x", "cc-x")
 
     def test_plugin_repos_and_release_tags(self):
-        repos = [{"name": n, "archived": n == "cc-old", "size": n != "cc-empty"}
-                 for n in ("cc-x", ".github", "cc-old", "cc-new", "cc-empty")]
+        repos = [{"name": n, "archived": n == "cc-old"} for n in ("cc-x", ".github", "cc-old", "cc-new")]
         refs = "https://api.github.com/repos/%s/%s/git/matching-refs/tags/v"
         src = self.source({
             "https://api.github.com/orgs/%s/repos?per_page=100" % ORG: json.dumps(repos),

@@ -109,8 +109,7 @@ class Source:
             repos = json.loads(self._get("https://api.github.com/orgs/%s/repos?per_page=100" % ORG))
             if len(repos) == 100:
                 raise OSError("more repos than one API page holds: add pagination to plugin_repos()")
-            # size 0: an empty repo has no tags, and the tag lookup would fail with HTTP 409
-            names = [r["name"] for r in repos if not r["archived"] and r["size"]]
+            names = [r["name"] for r in repos if not r["archived"]]
         return sorted(n for n in names if n.startswith("cc-"))
 
     def is_released(self, repo):
