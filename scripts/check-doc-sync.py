@@ -104,21 +104,27 @@ class Source:
     def plugin_repos(self):
         """Names of all cc-* repos in the family, in the catalog or not."""
         if self.root:
-            names = [d for d in os.listdir(self.root) if os.path.isdir(os.path.join(self.root, d))]
+            names = [d for d in os.listdir(self.root) if os.path.exists(os.path.join(self.root, d, ".git"))]
         else:
             repos = json.loads(self._get("https://api.github.com/orgs/%s/repos?per_page=100" % ORG))
-            names = [r["name"] for r in repos if not r["archived"]]
+            if len(repos) == 100:
+                raise OSError("more repos than one API page holds: add pagination to plugin_repos()")
+            # size 0: an empty repo has no tags, and the tag lookup would fail with HTTP 409
+            names = [r["name"] for r in repos if not r["archived"] and r["size"]]
         return sorted(n for n in names if n.startswith("cc-"))
 
     def is_released(self, repo):
         """True when the repo has a vX.Y.Z tag."""
         if self.root:
-            tags = subprocess.run(["git", "-C", os.path.join(self.root, repo), "tag"],
-                                  capture_output=True, text=True).stdout.split()
+            git = subprocess.run(["git", "-C", os.path.join(self.root, repo), "tag"],
+                                 capture_output=True, text=True)
+            if git.returncode:
+                raise OSError("cannot read the tags of %s: %s" % (repo, git.stderr.strip()))
+            tags = git.stdout.split()
         else:
             refs = json.loads(self._get(
                 "https://api.github.com/repos/%s/%s/git/matching-refs/tags/v" % (ORG, repo)))
-            tags = [r["ref"].rsplit("/", 1)[-1] for r in refs]
+            tags = [r["ref"].replace("refs/tags/", "", 1) for r in refs]
         return any(re.fullmatch(r"v\d+\.\d+\.\d+", t) for t in tags)
 
 

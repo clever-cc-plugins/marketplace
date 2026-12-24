@@ -102,6 +102,16 @@ class CheckDocSync(unittest.TestCase):
         self.assertEqual(self.run_with_extra_repo("v0.1.0"),
                          ["catalog: cc-new has a release but no entry in marketplace.json"])
 
+    def test_unreadable_repo_fails_loudly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "cc-broken"))
+            with open(os.path.join(tmp, "cc-broken", ".git"), "w") as f:
+                f.write("gitdir: /nonexistent\n")
+            src = cds.Source(tmp)
+            self.assertEqual(src.plugin_repos(), ["cc-broken"])
+            with self.assertRaises(OSError):
+                src.is_released("cc-broken")
+
     def test_plugin_without_release_may_be_missing_from_catalog(self):
         self.assertEqual(self.run_with_extra_repo(None), [])
 
@@ -260,12 +270,13 @@ class RemoteSource(unittest.TestCase):
             src.skills("cc-x", "cc-x")
 
     def test_plugin_repos_and_release_tags(self):
-        repos = [{"name": n, "archived": n == "cc-old"} for n in ("cc-x", ".github", "cc-old", "cc-new")]
+        repos = [{"name": n, "archived": n == "cc-old", "size": n != "cc-empty"}
+                 for n in ("cc-x", ".github", "cc-old", "cc-new", "cc-empty")]
         refs = "https://api.github.com/repos/%s/%s/git/matching-refs/tags/v"
         src = self.source({
             "https://api.github.com/orgs/%s/repos?per_page=100" % ORG: json.dumps(repos),
             refs % (ORG, "cc-x"): json.dumps([{"ref": "refs/tags/v1.2.0"}]),
-            refs % (ORG, "cc-new"): json.dumps([{"ref": "refs/tags/version-test"}]),
+            refs % (ORG, "cc-new"): json.dumps([{"ref": "refs/tags/version-test"}, {"ref": "refs/tags/vendor/v1.0.0"}]),
         })
         self.assertEqual(src.plugin_repos(), ["cc-new", "cc-x"])
         self.assertTrue(src.is_released("cc-x"))
